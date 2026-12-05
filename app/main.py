@@ -42,20 +42,6 @@ def health():
     return {"status": "ok", "remaining_today": quota.remaining_today()}
 
 
-# TEMPORARY: retrieval-only probe to measure memory on Render. Remove after the check.
-@app.get("/debug/search")
-def debug_search(q: str, k: int = 5):
-    import resource
-
-    from fsb_rag.retrieval import search
-
-    hits = search(q[:300], k=min(k, 10))
-    return {
-        "pages": [h.chunk.page for h in hits],
-        "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),  # Linux: KB
-    }
-
-
 @app.get("/samples")
 def samples():
     return load_samples()
