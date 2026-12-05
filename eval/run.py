@@ -62,12 +62,17 @@ def run_answers(mode: str, full: bool, limit: int | None) -> None:
 
     with out.open("a") as f:
         for q in todo:
-            a = fn(q["question"])
+            try:
+                a = fn(q["question"])
+            except Exception as e:  # quota or provider error: keep what is saved, resume tomorrow
+                print(f"stopped at {q['id']}: {type(e).__name__}: {str(e)[:120]}")
+                break
             row = {
                 "id": q["id"],
                 "question": q["question"],
                 "answer": a.text,
                 "pages": [s.page for s in a.sources],
+                "retrieved_pages": getattr(a, "retrieved_pages", []),
                 "refused": a.refused,
                 "model": a.model,
                 "input_tokens": a.input_tokens,
@@ -77,7 +82,7 @@ def run_answers(mode: str, full: bool, limit: int | None) -> None:
             f.flush()
             print(f"saved {q['id']} ({a.model}, {a.input_tokens} in-tokens)")
             time.sleep(3.1)  # stay under 20 requests a minute
-    print(f"{len(todo)} new rows in {out}")
+    print(f"rows saved in {out}; rerun to resume")
 
 
 if __name__ == "__main__":

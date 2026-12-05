@@ -77,6 +77,7 @@ def ask(body: AskIn, request: Request):
         "question": q,
         "answer": a.text,
         "refused": a.refused,
+        "uncited": a.uncited,
         "model": a.model,
         "sources": [{"page": s.page, "label": s.label, "section": s.section, "text": s.text, "url": f"{SOURCE_URL}#page={s.page}"} for s in a.sources],
         "cached": False,

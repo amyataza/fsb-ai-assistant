@@ -75,3 +75,22 @@ def test_answer_prompt_and_refusal(monkeypatch):
     monkeypatch.setattr(ans, "complete", lambda m: LLMResult("NOT_IN_REPORT: It sets no fines.", "m", 10, 5, 0.1))
     r = ans.answer("fine?")
     assert r.refused and r.sources == [] and "sets no fines" in r.text
+
+
+def test_citation_formats(monkeypatch):
+    from fsb_rag import answer as ans
+    from fsb_rag.chunking import Chunk
+    from fsb_rag.llm import LLMResult
+    from fsb_rag.retrieval import Hit
+
+    hits = [Hit(Chunk(i, f"T{i}.", 10 + i, "S", str(i)), 1.0) for i in range(1, 4)]
+    monkeypatch.setattr(ans, "search", lambda *a, **k: hits)
+    for raw in ("Yes [S1, S3].", "Yes [S1][S3].", "Yes [S1; S3]."):
+        monkeypatch.setattr(ans, "complete", lambda m, raw=raw: LLMResult(raw, "m", 1, 1, 0.1))
+        a = ans.answer("q")
+        assert [s.page for s in a.sources] == [11, 13] and a.text.startswith("Yes [1][2]") and not a.refused
+    monkeypatch.setattr(ans, "complete", lambda m: LLMResult("The report does not specify a capital requirement.", "m", 1, 1, 0.1))
+    assert ans.answer("q").refused  # no citation and says the report lacks it -> refusal
+    monkeypatch.setattr(ans, "complete", lambda m: LLMResult("The report sets out 12 practices.", "m", 1, 1, 0.1))
+    r = ans.answer("q")
+    assert not r.refused and r.uncited and len(r.sources) == 2  # uncited answer is flagged, not hidden

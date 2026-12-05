@@ -1,1 +1,111 @@
-[]
+[
+ {
+  "question": "Which sound practice covers third-party AI risk?",
+  "answer": "Sound Practice 12 (Third-party AI risk management) covers third-party AI risk. It requires financial institutions to manage risks from third-party AI dependencies with a focus on performance, transparency, data quality, supply chain and concentration risks, and business continuity. [1][2][3]",
+  "refused": false,
+  "uncited": false,
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "sources": [
+   {
+    "page": 69,
+    "label": "65",
+    "section": "Annex: summary list of the 12 sound practices",
+    "text": "Sound Practice 12 (Third-party AI risk management): Financial institutions appropriately manage risks from third-party AI dependencies with a focus on performance, transparency, data quality, supply chain and concentration risks and business continuity.",
+    "url": "https://www.fsb.org/uploads/P151026-1.pdf#page=69"
+   },
+   {
+    "page": 64,
+    "label": "60",
+    "section": "Sound Practice 12 (Third-party AI risk management), section 3.9",
+    "text": "Sound Practice 12 (Third-party AI risk management): Financial institutions appropriately manage risks from third-party AI dependencies with a focus on performance, transparency, data quality, supply chain and concentration risks and business continuity. Leverage and adapt existing regulation and guidance on third-party risk management Financial institutions leverage existing technology-neutral publications on third-party risk management issued by the FSB,107 SSBs,108 international bodies and authorities in several jurisdictions109 as a foundation for managing third-party AI risks, adapting them as appropriate to consider AI-specific risks. In particular, financial institutions: ■ conduct appropriate due diligence on prospective third-party AI providers. ■ select an appropriate third-party AI provider considering business needs, risk considerations as well as legal and regulatory obligations.",
+    "url": "https://www.fsb.org/uploads/P151026-1.pdf#page=64"
+   },
+   {
+    "page": 68,
+    "label": "64",
+    "section": "Sound Practice 12 (Third-party AI risk management), section 3.9",
+    "text": "A key principle adopted is to subject third-party AI to the same lifecycle governance as in-house AI, with additional steps where vendor visibility is limited. The practices include: • requesting standardised vendor disclosures (often via ‘AI Cards’) proportionate to risk; • deciding how to respond when disclosures are incomplete, using mitigants such as indemnities, external attestations, or compensatory testing; • conducting AI-specific due diligence during procurement and on an ongoing basis; • monitoring for unapproved new AI features via vendor release notes; • scheduling periodic reassessments and including contract notification clauses; • updating contracts to cover AI-specific issues such as intellectual property, data retention, cybersecurity and change notification; and • ensuring appropriate legal, technical and risk expertise is involved throughout.",
+    "url": "https://www.fsb.org/uploads/P151026-1.pdf#page=68"
+   }
+  ]
+ },
+ {
+  "question": "What does a kill switch do?",
+  "answer": "A kill switch enables human intervention to halt or constrain AI operations, ranging from complete shutdown to dynamic or graduated degradation where systems transition from autonomous to human operation. [1]",
+  "refused": false,
+  "uncited": false,
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "sources": [
+   {
+    "page": 55,
+    "label": "51",
+    "section": "Sound Practice 10 (Human oversight), section 3.7",
+    "text": "This form of human oversight is aimed at AI with high levels of autonomy, such as agentic AI. ■ ‘Kill switch’: mechanisms enabling human intervention to halt or constrain AI operations, ranging from complete shutdown (which can be used in disabling algorithmic trading) to dynamic or graduated degradation where systems transition from autonomous to human operation. ■ ‘Contestability’: mechanisms for human appeal and redress of AI outputs (e.g. allowing customers to appeal AI-enabled loan denials if they suspect unacceptable bias). Set clear responsibility for human oversight throughout the AI lifecycle The specific individuals responsible for human oversight and their related functions may change during the lifecycle of an AI use case. Financial institutions: ■ allocate responsibility for monitoring an AI use case after deployment to staff who were not part of design and development to promote objectivity; ■ document who the responsible staff are at different stages of the lifecycle, for example, by maintaining responsibility matrices; and",
+    "url": "https://www.fsb.org/uploads/P151026-1.pdf#page=55"
+   }
+  ]
+ },
+ {
+  "question": "Why might employees get worse at their jobs after relying heavily on automated tools?",
+  "answer": "Sustained reliance on AI may diminish staff expertise, judgement and challenge capability, which may in turn weaken effective human oversight and undermine fallback arrangements. [1]",
+  "refused": false,
+  "uncited": false,
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "sources": [
+   {
+    "page": 19,
+    "label": "15",
+    "section": "Section 1.3 Risks and implementation challenges of AI adoption for financial institutions",
+    "text": "Other models might execute inappropriate or harmful tasks. Performance may also degrade due to version changes in key AI models or systems and recovery and rollback can be challenging (or impossible) for some forms of AI models and systems. Inadequate or inappropriate human oversight Inadequate human oversight of AI may hinder financial institutions’ ability to manage AI risks, causing unintended legal or regulatory breaches or customer harm, among other negative consequences. Certain misconceptions about AI can undermine the effectiveness of human oversight. Such misconceptions include the assumptions that AI always operates predictably in the same environment, that AI models or systems nearly always produce correct output, that the environment itself will remain predictable, or that human involvement ensures effective oversight.",
+    "url": "https://www.fsb.org/uploads/P151026-1.pdf#page=19"
+   }
+  ]
+ },
+ {
+  "question": "What is the difference between inherent risk and residual risk of an AI use case?",
+  "answer": "Inherent risk is the risk posed by an AI use case before risk management and mitigation are applied, while residual risk is the leftover risk after such measures are in place. [1][2]",
+  "refused": false,
+  "uncited": false,
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "sources": [
+   {
+    "page": 36,
+    "label": "32",
+    "section": "Sound Practice 5 (Materiality and risk assessment), section 3.2",
+    "text": "■ the AI’s autonomy, capabilities, complexity, the extent of access to systems and sensitive data and scope of action;54 ■ cyber/ICT vulnerabilities, data dependencies, explainability, reliability, substitutability, susceptibility to performance degradation and/or third-party/supply chain dependencies; ■ the feasibility of human oversight and level of reliance on the AI use case’s outputs; and ■ relevant legal and regulatory requirements. For each AI use case, financial institutions assess both inherent risk (i.e. the risk posed before relevant risk management and mitigation is applied) and residual risk (i.e. the leftover risk after risk management and mitigation is put in place). As with materiality assessments, financial institutions take a dynamic approach to the risk assessment of AI use cases. Given rapid advances in technology and AI adoption, the AI risk",
+    "url": "https://www.fsb.org/uploads/P151026-1.pdf#page=36"
+   },
+   {
+    "page": 36,
+    "label": "32",
+    "section": "Sound Practice 5 (Materiality and risk assessment), section 3.2",
+    "text": "Financial institutions often deploy AI use cases in non-critical operations and business lines initially and scale to critical operations progressively as they gain comfort with use. Therefore, in addition to assessing the materiality of a proposed AI use case at inception, financial institutions reassess it at regular intervals and upon certain events or milestones (e.g. a decision to scale up the use of the AI use case to critical operations). The risks of an AI use case refer to the potential harm it may cause to the financial institution or its customers. A use case can pose high risks even if it is not material. For example, a highly autonomous AI agent performing a low materiality task (or operating in a contained training environment) could cause significant harm if it acts outside defined boundaries or escapes that environment. Financial institutions systemically assess risks that an AI use case may create or amplify, including as a result of: ■ the AI’s autonomy, capabilities, complexity, the extent of access to systems and sensitive data and scope of action;54",
+    "url": "https://www.fsb.org/uploads/P151026-1.pdf#page=36"
+   }
+  ]
+ },
+ {
+  "question": "How can a customer push back on a computer-made loan refusal?",
+  "answer": "Customers can request a review of AI-generated outputs or human assistance through 'opt-out' options or channels provided by financial institutions [1]. If a customer believes a loan decision was inaccurate or unfair, they have the right to seek an explanation and to appeal the outcome [1].",
+  "refused": false,
+  "uncited": false,
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "sources": [
+   {
+    "page": 47,
+    "label": "43",
+    "section": "Sound Practice 8 (Explainability and transparency), section 3.5",
+    "text": "interacting with AI (e.g. through chatbots); (ii) if AI might materially influence decisions that could affect them; (iii) if there are limitations associated with the AI model or system; and/or (iv) of their rights to appropriate explanations, contestability, or redress mechanisms (if applicable). Financial institutions may also consider offering ‘opt-out’ options or channels that allow customers to request a review of AI-generated outputs or human assistance.74 Case study: Transparency in AI-assisted loan decisioning A credit union introduced an AI system to automate parts of its loan application process, including data entry and initial risk assessment, with final loan approval decisions made by human loan officers. Recognising that its members had a stake in understanding how their applications were being assessed, the credit union intentionally chose an AI technique with high explainability (intentionally not a “black box”), for example allowing identification of variables/features used and how they are weighted.",
+    "url": "https://www.fsb.org/uploads/P151026-1.pdf#page=47"
+   }
+  ]
+ },
+ {
+  "question": "What fine applies for ignoring a sound practice?",
+  "answer": "I can't answer that from the report. The report does not specify any fines for ignoring a sound practice.",
+  "refused": true,
+  "uncited": false,
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "sources": []
+ }
+]

@@ -67,7 +67,7 @@ async function ask(question) {
     if (!r.ok) { a.className = 'a err'; a.textContent = data.detail || 'Something went wrong.'; return; }
     a.textContent = data.answer;
     if (data.sources && data.sources.length) {
-      const s = el('div', 'src', 'Sources');
+      const s = el('div', 'src', data.uncited ? 'Related passages (the model did not cite a specific source)' : 'Sources');
       data.sources.forEach((x, i) => {
         const num = el('span', 'tag', `[${i + 1}] `);
         const b = el('blockquote');
