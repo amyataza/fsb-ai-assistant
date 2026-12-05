@@ -12,16 +12,16 @@ Three questions worth asking:
 
 > **Unofficial and non-commercial.** Not affiliated with or endorsed by the FSB. The report is fetched from fsb.org at build time and is not stored in this repository. Passages are shown unaltered with their page and a link to the source. The free model provider (NVIDIA, via OpenRouter) logs usage: do not enter personal or confidential data.
 
-## For hiring managers: the 60-second version
+## How to judge this project in 60 seconds
 
-You are deciding whether I can take an AI idea from a sentence to something your people use, and tell you honestly whether it paid off. Here is where to check each part.
+A document assistant is only worth building if it works, is measured, admits its limits and pays for itself. Here is where to check each of those four.
 
-| Your question | What I did | Where to see it |
+| The question | What was done | Where to see it |
 | --- | --- | --- |
-| **Can they ship?** | A public, working chat app on a free 512 MB server, with daily and per-visitor caps so the free quota cannot be drained. | [Live demo](https://fsb-ai-assistant.onrender.com), [`render.yaml`](render.yaml), [`Dockerfile`](Dockerfile) |
-| **Do they measure?** | A 50-question test set, each answer checked against a verbatim phrase on its page. Three retrieval methods and a no-retrieval baseline compared on the same questions. | [Results](#results), [`eval/questions.jsonl`](eval/questions.jsonl), [`eval/results/`](eval/results) |
-| **Do they know the limits?** | A section of what is weak: a lenient grader, a test set I wrote with Claude, four gold pages I corrected after seeing answers (with the numbers from before). | [Honest limits](#honest-limits) |
-| **Do they think about money?** | A reproducible ROI calculator, a worked example with its inputs labelled, and the break-even volume below which this should not be built. | [ROI](#roi-what-a-real-deployment-would-be-worth), [`scripts/roi.py`](scripts/roi.py) |
+| **Does it work?** | A public, working chat app on a free 512 MB server, with daily and per-visitor caps so the free quota cannot be drained. | [Live demo](https://fsb-ai-assistant.onrender.com), [`render.yaml`](render.yaml), [`Dockerfile`](Dockerfile) |
+| **Is it measured?** | A 50-question test set, each answer checked against a verbatim phrase on its page. Three retrieval methods and a no-retrieval baseline compared on the same questions. | [Results](#results), [`eval/questions.jsonl`](eval/questions.jsonl), [`eval/results/`](eval/results) |
+| **Are the limits stated?** | A section on what is weak: a lenient grader, a test set written with Claude, four gold pages corrected after seeing answers (with the numbers from before). | [Honest limits](#honest-limits) |
+| **Does it pay?** | A reproducible ROI calculator, a worked example with its inputs labelled, and the break-even volume below which this should not be built. | [ROI](#roi-what-a-real-deployment-would-be-worth), [`scripts/roi.py`](scripts/roi.py) |
 
 ## The problem it solves
 
