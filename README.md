@@ -4,7 +4,7 @@ A chatbot that answers questions about the Financial Stability Board's report *S
 
 > **Unofficial and non-commercial.** Not affiliated with or endorsed by the FSB. The report is fetched from fsb.org at build time and is not stored in this repository. Passages are shown unaltered with their page and a link to the source. The free model provider (NVIDIA, via OpenRouter) logs usage: do not enter personal or confidential data.
 
-Live demo: _add the Render URL here_
+Live demo: https://fsb-ai-assistant.onrender.com (free server: the first load after idle can take about a minute)
 
 ## What it does
 
