@@ -1,16 +1,125 @@
-# Unofficial FSB AI Sound Practices Assistant
+# Ask a 75-page regulatory report anything. Get the answer, the page, or an honest "not in the report."
 
-A chatbot that answers questions about the Financial Stability Board's report *Sound Practices for Responsible Adoption of Artificial Intelligence* (final report, 15 October 2026), cites the page for every answer, declines questions the report does not answer, and ships with a measured evaluation.
+An unofficial assistant for the Financial Stability Board's *Sound Practices for Responsible Adoption of Artificial Intelligence* (final report, 15 October 2026). Every answer cites the page it came from. Questions the report cannot answer are declined, not invented. Quality is measured on 50 questions, and the limits of that measurement are written down below.
+
+**[Try it now: fsb-ai-assistant.onrender.com](https://fsb-ai-assistant.onrender.com)** (no sign-up; free server, so the first load after idle can take about a minute)
+
+Three questions worth asking:
+
+1. *What does a kill switch do?* A direct fact. You get the answer and the passage, with a link that opens the PDF at that page.
+2. *Why might employees get worse at their jobs after relying heavily on automated tools?* The report never uses those words. It finds the right passage anyway.
+3. *What fine applies for ignoring a sound practice?* The report sets none. The assistant says so and cites nothing.
 
 > **Unofficial and non-commercial.** Not affiliated with or endorsed by the FSB. The report is fetched from fsb.org at build time and is not stored in this repository. Passages are shown unaltered with their page and a link to the source. The free model provider (NVIDIA, via OpenRouter) logs usage: do not enter personal or confidential data.
 
-Live demo: https://fsb-ai-assistant.onrender.com (free server: the first load after idle can take about a minute)
+## For hiring managers: the 60-second version
 
-## What it does
+You are deciding whether I can take an AI idea from a sentence to something your people use, and tell you honestly whether it paid off. Here is where to check each part.
 
-Ask "Which sound practice covers third-party AI risk?" and you get a short answer, numbered citations, and the exact passages with report page, PDF page and a link that opens the PDF at that page. Ask "What fine applies for ignoring a sound practice?" and it says the report sets none, with no invented citation.
+| Your question | What I did | Where to see it |
+| --- | --- | --- |
+| **Can they ship?** | A public, working chat app on a free 512 MB server, with daily and per-visitor caps so the free quota cannot be drained. | [Live demo](https://fsb-ai-assistant.onrender.com), [`render.yaml`](render.yaml), [`Dockerfile`](Dockerfile) |
+| **Do they measure?** | A 50-question test set, each answer checked against a verbatim phrase on its page. Three retrieval methods and a no-retrieval baseline compared on the same questions. | [Results](#results), [`eval/questions.jsonl`](eval/questions.jsonl), [`eval/results/`](eval/results) |
+| **Do they know the limits?** | A section of what is weak: a lenient grader, a test set I wrote with Claude, four gold pages I corrected after seeing answers (with the numbers from before). | [Honest limits](#honest-limits) |
+| **Do they think about money?** | A reproducible ROI calculator, a worked example with its inputs labelled, and the break-even volume below which this should not be built. | [ROI](#roi-what-a-real-deployment-would-be-worth), [`scripts/roi.py`](scripts/roi.py) |
 
-## Architecture
+## The problem it solves
+
+In a bank, insurer or regulator, people spend real time finding what a long document says, and the cost of a confident wrong answer is high. A chatbot that answers fluently and cites nothing makes this worse, because the reader cannot tell the good answers from the bad.
+
+So the design target is not "sounds helpful". It is: **a short answer a person can verify in one click, and a refusal when the source is silent.** The page citation and the refusal are controls, in the way an audit trail is a control.
+
+## The result, in one sentence
+
+We will know this worked if the right page appears in the assistant's top five passages for **40 of 40** answerable questions (a vector-only search finds **38 of 40**), if it declines **10 of 10** questions the report does not answer, and if **40 of 50** answers name a page a reader can open. All three held on the 50-question test set. Single run, model-graded, and the test set is small; see the limits.
+
+## Why RAG, and when not to use it
+
+"Why not paste the whole document into the model?" is the first question a sensible engineer asks, so I tested it. Same model, same 50 questions, no retrieval (experiment 4b below):
+
+| | RAG (top 5 passages) | Whole report in the prompt |
+| --- | --- | --- |
+| Correct, 40 in-scope questions (model-graded) | 37, plus 2 partial | 39, plus 1 partial |
+| Declined when the report was silent | 10 of 10 | 9 of 10 |
+| Answers that named a page | 40 of 50 | 17 of 50 |
+| Cited a page that holds the evidence | 90% | 12.5% |
+| Average input tokens per question | 1,366 | 46,161 (33.8 times more) |
+
+On accuracy the whole report is as good or slightly better on a document this small. I report that because it is what the data says. RAG earns its place on three other grounds:
+
+- **Checkability.** A reader can open the cited page. This is what makes an answer usable in a regulated setting.
+- **Cost at volume.** About 28 times cheaper per question at list prices (see ROI), and the gap holds as questions grow.
+- **Growth.** A 46,000-token report fits in one prompt. A policy library of 300 documents does not, and retrieval is the only part of this design that scales to it.
+
+**When I would not build RAG:** one short document, a few dozen questions a month, answers that nobody needs to verify. Paste the document in and move on. The calculator below shows where that line falls.
+
+## ROI: what a real deployment would be worth
+
+A RAG assistant pays back through four levers. Only the first is easy to count; the others decide whether the first one lasts.
+
+1. **Time saved per lookup.** Minutes to find and confirm an answer by hand, against minutes with the assistant, including the time to open the cited page and the fallback search when the answer is not usable.
+2. **Errors avoided.** A wrong answer that is acted on can cost far more than the time saved. Citations let people catch it; refusals stop the model inventing it. This lever is the reason the evaluation exists.
+3. **Model cost at volume.** Small at this size, but it is the part that grows with usage and the part that differs 28 times between a retrieval design and a paste-everything design.
+4. **Adoption.** An assistant people do not trust or cannot verify gets abandoned, and a saving that is never used is not a saving. Cited answers and honest refusals are an adoption feature.
+
+The costs: a one-off build and evaluation effort, hosting, and, easily forgotten, **monthly upkeep** (refresh the documents, re-run the evaluation, read the questions people actually ask).
+
+```
+net per month  =  questions x (minutes saved x cost per minute  -  expected cost of an unnoticed wrong answer  -  model cost per question)
+                  -  hosting  -  upkeep hours x hourly cost
+
+payback        =  build cost / net per month
+break-even     =  (hosting + upkeep) / (saving per question - model cost per question)     [questions per month]
+```
+
+`python scripts/roi.py` computes all of this, with every input a flag. Minutes saved per question allow for the fraction of answers that were not usable and had to be searched by hand.
+
+### Worked example (hypothetical inputs, measured token counts)
+
+A team asks **400 questions a month** about a policy library. Hypothetical inputs: 15 minutes per manual lookup, 4 minutes per assisted lookup, $50 loaded cost per hour, 80 hours to build, 6 hours a month of upkeep, $25 a month hosting. Measured in this project: 1,366 vs 46,161 input tokens per question and a 92.5% usable-answer share (an upper bound, because the grader is lenient). Prices are Claude Haiku 5.5 list prices checked on 5 December 2026.
+
+| Output of `python scripts/roi.py` | Value |
+| --- | --- |
+| Minutes saved per question (after the 7.5% fallback) | 9.88 |
+| Labour saved per month | $3,291.67 |
+| Running cost per month (model + hosting + upkeep) | $325.07 |
+| **Net benefit per month** | **$2,966.60** |
+| One-off build cost | $4,000.00 |
+| **Payback** | **1.3 months** |
+| Break-even volume | 39 questions a month |
+| Model cost per 1,000 questions: RAG / whole report / whole report with a cached prompt | $0.17 / $4.65 / $0.49 |
+
+Four things this example shows, none of which depend on the exact figures:
+
+- **Model spend is not the lever.** At 400 questions it is about seven cents a month. The money is in minutes saved, and in upkeep, which costs more than the model by a wide margin.
+- **Volume decides the case.** At 100 questions a month the same project takes 8 months to pay back; at 50 it takes about 46. Below roughly 40 questions a month it never pays. A business case that skips this step is guessing.
+- **An unnoticed wrong answer can erase the whole saving.** Set `--wrong-cost 5000 --wrong-prob 0.01` (one answer in a hundred is wrong, unnoticed, and costs $5,000) and the monthly result turns to -$17,033. That is why this project spends its effort on citations, refusals and measurement rather than on a nicer chat window.
+- **The labour numbers are the weakest part.** They are hypothetical. In a real engagement I would not use them.
+
+### How I would replace the hypothetical numbers
+
+Before building anything: time 20 real lookups by the people who will use it, and sample 50 real past questions. That gives minutes per lookup, the question mix and the volume. Then write the sentence, in the form this project uses: *we will know this worked if the time to a verified answer moves from X to Y, and the share of answers that need escalation stays below Z, on N real questions.* Measure the same things after launch, and track adoption (weekly active users), because it is the first number to go wrong.
+
+## The four questions, applied to this project
+
+The way I approach an AI idea is four questions asked in order: is there an opportunity, does the business case hold, is it governed, will people adopt it. Here is what each looked like here.
+
+| Question | What it meant in this project |
+| --- | --- |
+| **Opportunity:** is this worth doing? | One long, dense report where verifying an answer is slow and a wrong answer is costly. A clear, checkable task with a single source of truth. |
+| **Business case:** does it pay? | The ROI section: time saved, break-even volume, model cost with and without retrieval, measured instead of assumed. |
+| **Governance:** can it be trusted and controlled? | Answers cite the source or say the source is silent. A global daily cap and a per-visitor cap. The key stays on the server. A notice that the free provider logs prompts. FSB content is shown unaltered, attributed and linked. |
+| **Adoption:** will people use it? | Sample questions that work without typing, a link from each citation to the PDF page, an honest message when the daily quota is used up, and a short answer instead of an essay. |
+
+## What this shows about how I work
+
+- **I measure before I tune.** The test set and its evidence check came before the prompt work. When a prompt wrongly refused 6 correct answers, I read the failures, fixed the citation parser, and kept the failed run in [`eval/results/archive/`](eval/results/archive).
+- **I report results that do not flatter the design.** The full-report baseline matched RAG on accuracy, and the README says so.
+- **I engineer to the constraint.** The app fits in 512 MB of memory by computing vectors at build time and embedding only the question at run time.
+- **I disclose my own corrections.** Four gold pages were changed after I saw answers. Each is marked in the data and the earlier numbers are printed.
+- **I write for the reader who will act on it.** The assumptions are labelled, so a decision-maker can replace them with their own.
+
+## How it works
 
 ```
 fsb.org PDF ──► pypdf (page by page) ──► structure-aware chunking (305 chunks)
@@ -88,7 +197,8 @@ python scripts/fetch_pdf.py              # downloads the report into data/ (not 
 python scripts/build_index.py            # embeds the chunks once
 cp .env.example .env                     # add OPENROUTER_API_KEY
 uvicorn app.main:app --port 8000         # open http://localhost:8000
-pytest                                   # 7 tests
+pytest                                   # 10 tests
+python scripts/roi.py                    # the ROI calculator (see above)
 ```
 
 Reproduce the evaluation:
@@ -105,3 +215,10 @@ python scripts/make_samples.py           # regenerate the saved sample answers
 ## Deploy
 
 `render.yaml` defines a free Docker web service. Add `OPENROUTER_API_KEY` in the Render dashboard (it is not in the repo). The Dockerfile downloads the report, caches the embedding models and builds the index at image build time.
+
+## Have a document problem or an AI idea you are weighing?
+
+Bring it to a 30-minute coffee chat. We will write the sentence that says what should change and by how much, and I will tell you honestly whether RAG, a simpler tool or nothing at all is the right answer.
+
+- Book a chat: https://calendly.com/alimyataza/coffee-chat
+- More of my work and how I approach AI strategy: https://amyataza.github.io
