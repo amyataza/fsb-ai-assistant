@@ -1,0 +1,3 @@
+{"id": "ex1", "type": "single", "question": "REPLACE ME: a question answered on one page", "gold_pages": [1], "answer": "REPLACE ME: verified against the report", "in_scope": true}
+{"id": "ex2", "type": "reworded", "question": "REPLACE ME: same idea, none of the report's terms", "gold_pages": [1], "answer": "REPLACE ME", "in_scope": true}
+{"id": "ex3", "type": "out_of_scope", "question": "What fine applies for ignoring a sound practice?", "gold_pages": [], "answer": "The report sets none (verify against the text).", "in_scope": false}

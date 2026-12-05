@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unofficial FSB AI Sound Practices Assistant</title>
+<style>
+  :root { --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#dcdcd6; --accent:#1f4e79; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .notice { font-size:.85rem; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:12px 0 20px; }
+  .samples { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .samples button { font:inherit; font-size:.9rem; border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 12px; cursor:pointer; }
+  .samples button:hover { border-color:var(--accent); }
+  form { display:flex; gap:8px; }
+  input { flex:1; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:8px; }
+  form button { font:inherit; padding:10px 16px; border:0; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+  form button:disabled { opacity:.5; cursor:wait; }
+  .turn { margin-top:24px; }
+  .q { font-weight:600; }
+  .a { white-space:pre-wrap; margin-top:6px; }
+  .err { color:#a12a2a; }
+  .src { margin-top:10px; font-size:.85rem; color:var(--muted); }
+  .src blockquote { margin:6px 0; padding:6px 10px; border-left:3px solid var(--line); }
+  .src a { color:var(--accent); }
+  .tag { font-size:.75rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ask the FSB's AI sound practices report</h1>
+  <div class="tag">Unofficial project. Not affiliated with or endorsed by the Financial Stability Board.</div>
+  <div class="notice">
+    Answers come from the FSB report <em>Sound Practices for Responsible Adoption of Artificial Intelligence</em>
+    and cite the page. The free model provider logs usage, so please do not enter personal or confidential data.
+    The first load can take about a minute while the free server wakes up. Daily and per-visitor limits apply.
+  </div>
+  <div class="samples" id="samples"></div>
+  <form id="f">
+    <input id="q" placeholder="Ask a question about the report" maxlength="500" autocomplete="off" required>
+    <button id="go">Ask</button>
+  </form>
+  <div id="log"></div>
+</main>
+<script>
+const log = document.getElementById('log'), q = document.getElementById('q'), go = document.getElementById('go');
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;   // textContent only: model output is never parsed as HTML
+  return n;
+}
+
+async function ask(question) {
+  go.disabled = true;
+  const turn = el('div', 'turn');
+  turn.append(el('div', 'q', question));
+  const a = el('div', 'a', 'Thinking...');
+  turn.append(a);
+  log.prepend(turn);
+  try {
+    const r = await fetch('/ask', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question}) });
+    const data = await r.json();
+    if (!r.ok) { a.className = 'a err'; a.textContent = data.detail || 'Something went wrong.'; return; }
+    a.textContent = data.answer;
+    if (data.sources && data.sources.length) {
+      const s = el('div', 'src', 'Sources');
+      for (const x of data.sources) {
+        const b = el('blockquote');
+        const link = el('a', '', `Page ${x.page}`);
+        link.href = x.url; link.target = '_blank'; link.rel = 'noopener';
+        b.append(link, document.createTextNode(x.section ? ` · ${x.section}` : ''), el('div', '', x.text));
+        s.append(b);
+      }
+      turn.append(s);
+    }
+    if (data.cached) turn.append(el('div', 'tag', 'Saved answer to a sample question'));
+  } catch (e) {
+    a.className = 'a err'; a.textContent = 'Could not reach the server. It may be waking up; try again in a minute.';
+  } finally { go.disabled = false; }
+}
+
+document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); const v = q.value.trim(); if (v) { q.value = ''; ask(v); } });
+
+fetch('/samples').then(r => r.json()).then(list => {
+  const box = document.getElementById('samples');
+  for (const s of list) { const b = el('button', '', s.question); b.type = 'button'; b.onclick = () => ask(s.question); box.append(b); }
+}).catch(() => {});
+</script>
+</body>
+</html>

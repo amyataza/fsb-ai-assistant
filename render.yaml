@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: fsb-ai-assistant
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: OPENROUTER_API_KEY
+        sync: false   # set in the Render dashboard, never in the repo
+      - key: ANSWER_MODEL
+        value: nvidia/nemotron-3.5-lightning:free
+      - key: FALLBACK_MODEL
+        value: nvidia/nemotron-3-ultra-550b-a55b:free
+      - key: DAILY_CAP
+        value: "40"
+      - key: PER_VISITOR_CAP
+        value: "5"
