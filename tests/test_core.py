@@ -44,4 +44,34 @@ def test_health_and_ask_validation():
     assert c.get("/samples").status_code == 200
     assert c.post("/ask", json={"question": "x"}).status_code == 422
     r = c.post("/ask", json={"question": "Which practice covers third-party risk?"})
-    assert r.status_code == 501
+    assert r.status_code in (503, 502, 200)  # no key in tests -> 503; never a crash
+
+
+@pytest.mark.skipif(not settings.pdf_path.exists(), reason="run scripts/fetch_pdf.py first")
+def test_chunking_structure():
+    from fsb_rag.chunking import chunk
+
+    cs = chunk(load_pages())
+    assert 200 < len(cs) < 600
+    assert all(c.text.strip() and c.page >= 3 for c in cs)
+    assert max(len(c.text) for c in cs if c.kind == "body") < 2500
+    sp12 = [c for c in cs if "Sound Practice 12" in c.section and c.kind == "body"]
+    assert sp12 and min(c.page for c in sp12) == 64 and max(c.page for c in sp12) <= 68
+    assert len([c for c in cs if c.kind == "summary"]) == 12  # annex: one chunk per practice
+    assert {c.label for c in cs if c.page == 24} == {"20"}  # printed page label kept
+
+
+def test_answer_prompt_and_refusal(monkeypatch):
+    from fsb_rag import answer as ans
+    from fsb_rag.chunking import Chunk
+    from fsb_rag.llm import LLMResult
+    from fsb_rag.retrieval import Hit
+
+    hits = [Hit(Chunk(1, "Alpha text.", 10, "Sec A", "6"), 1.0), Hit(Chunk(2, "Beta text.", 11, "Sec B", "7"), 0.9)]
+    monkeypatch.setattr(ans, "search", lambda *a, **k: hits)
+    monkeypatch.setattr(ans, "complete", lambda m: LLMResult("Yes [S2].", "m", 10, 5, 0.1))
+    a = ans.answer("q?")
+    assert not a.refused and a.sources[0].page == 11 and "[1]" in a.text and "[S" not in a.text
+    monkeypatch.setattr(ans, "complete", lambda m: LLMResult("NOT_IN_REPORT: It sets no fines.", "m", 10, 5, 0.1))
+    r = ans.answer("fine?")
+    assert r.refused and r.sources == [] and "sets no fines" in r.text

@@ -63,16 +63,22 @@ def ask(body: AskIn, request: Request):
 
     from fsb_rag.answer import answer
 
+    from fsb_rag.llm import QuotaExceeded
+
     try:
         a = answer(q)
-    except NotImplementedError as e:
-        raise HTTPException(501, f"Answering is not implemented yet: {e}")
+    except QuotaExceeded:
+        raise HTTPException(429, "The free model is rate-limited right now. Please try again in a minute.")
+    except RuntimeError:  # e.g. no API key configured
+        raise HTTPException(503, "The answer model is not configured on this server.")
+    except Exception:
+        raise HTTPException(502, "The answer model failed to respond. Please try again.")
     return {
         "question": q,
         "answer": a.text,
         "refused": a.refused,
         "model": a.model,
-        "sources": [{"page": s.page, "section": s.section, "text": s.text, "url": f"{SOURCE_URL}#page={s.page}"} for s in a.sources],
+        "sources": [{"page": s.page, "label": s.label, "section": s.section, "text": s.text, "url": f"{SOURCE_URL}#page={s.page}"} for s in a.sources],
         "cached": False,
     }
 

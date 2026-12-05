@@ -68,13 +68,14 @@ async function ask(question) {
     a.textContent = data.answer;
     if (data.sources && data.sources.length) {
       const s = el('div', 'src', 'Sources');
-      for (const x of data.sources) {
+      data.sources.forEach((x, i) => {
+        const num = el('span', 'tag', `[${i + 1}] `);
         const b = el('blockquote');
-        const link = el('a', '', `Page ${x.page}`);
+        const link = el('a', '', x.label ? `Report p. ${x.label} (PDF page ${x.page})` : `PDF page ${x.page}`);
         link.href = x.url; link.target = '_blank'; link.rel = 'noopener';
-        b.append(link, document.createTextNode(x.section ? ` · ${x.section}` : ''), el('div', '', x.text));
+        b.append(num, link, document.createTextNode(x.section ? ` · ${x.section}` : ''), el('div', '', x.text));
         s.append(b);
-      }
+      });
       turn.append(s);
     }
     if (data.cached) turn.append(el('div', 'tag', 'Saved answer to a sample question'));

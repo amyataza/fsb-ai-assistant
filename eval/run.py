@@ -1,7 +1,7 @@
 """Experiment runner.
 
-  python eval/run.py --retrieval --mode dense           # no model requests
-  python eval/run.py --answers --mode dense --limit 10  # uses model requests (free cap: 50/day)
+  python eval/run.py --retrieval --mode dense|bm25|hybrid   # no model requests
+  python eval/run.py --answers --mode hybrid --limit 10  # uses model requests (free cap: 50/day)
   python eval/run.py --answers --full                   # baseline: whole report, no retrieval
 
 Every answer response is saved under eval/results/ so a run is never paid for twice.
@@ -26,18 +26,24 @@ def load_questions() -> list[dict]:
     return [json.loads(line) for line in QUESTIONS.read_text().splitlines() if line.strip()]
 
 
-def run_retrieval(mode: str, k: int) -> None:
+def run_retrieval(mode: str, k: int) -> dict:
     from fsb_rag.retrieval import search
 
     qs = [q for q in load_questions() if q["gold_pages"]]
-    hits, rrs, times = [], [], []
+    rows = []
     for q in qs:
         t0 = time.perf_counter()
-        pages = [h.chunk.page for h in search(q["question"], k=k, mode=mode)]
-        times.append(time.perf_counter() - t0)
-        hits.append(float(hit_at_k(pages, q["gold_pages"], k)))
-        rrs.append(reciprocal_rank(pages, q["gold_pages"]))
-    print(f"mode={mode} n={len(qs)} hit@{k}={mean(hits):.3f} MRR={mean(rrs):.3f} avg_search_s={mean(times):.3f}")
+        pages = []
+        for h in search(q["question"], k=k, mode=mode):  # dedupe pages, keep rank order
+            if h.chunk.page not in pages:
+                pages.append(h.chunk.page)
+        rows.append((q["type"], float(hit_at_k(pages, q["gold_pages"], k)), reciprocal_rank(pages, q["gold_pages"]), time.perf_counter() - t0))
+    out = {"mode": mode, "n": len(rows), "hit": mean([r[1] for r in rows]), "mrr": mean([r[2] for r in rows])}
+    print(f"mode={mode:7s} n={len(rows)} hit@{k}={out['hit']:.3f} MRR={out['mrr']:.3f} avg_search_s={mean([r[3] for r in rows]):.3f}")
+    for t in sorted({r[0] for r in rows}):
+        sub = [r for r in rows if r[0] == t]
+        print(f"    {t:14s} n={len(sub):2d} hit@{k}={mean([r[1] for r in sub]):.3f} MRR={mean([r[2] for r in sub]):.3f}")
+    return out
 
 
 def run_answers(mode: str, full: bool, limit: int | None) -> None:
@@ -78,7 +84,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--retrieval", action="store_true")
     ap.add_argument("--answers", action="store_true")
-    ap.add_argument("--mode", default="dense", choices=["dense", "hybrid", "rerank"])
+    ap.add_argument("--mode", default="hybrid", choices=["dense", "bm25", "hybrid"])
     ap.add_argument("--full", action="store_true")
     ap.add_argument("--k", type=int, default=5)
     ap.add_argument("--limit", type=int)
